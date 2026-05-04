@@ -3,3 +3,4 @@
 .env
 /mnt
 /postgres_data
+.env.local
