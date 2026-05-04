@@ -1,0 +1,36 @@
+version: '3.7'
+services:
+    web-seed:
+        build: .
+        ports:
+            - ${WEB_HOST}:80
+        links:
+            - db-postgre
+        # Utiliza el bind mount del NAS y los volúmenes locales para configuración
+        volumes:
+            # 1. Almacenamiento de Documentos (¡Va al NAS!)
+            - ${NAS_MOUNT_POINT}:/var/www/seeddms/data
+            # 2. Configuración y Extensiones (Volúmenes de Bind Mount Local)
+            - ${CONF_VOLUME}:/var/www/seeddms/conf
+            - ${EXT_VOLUME}:/var/www/seeddms/www/ext
+        restart: always
+        # Cargamos las variables de DB para la aplicacion si son necesarias
+        environment:
+            - DB_HOST=${DB_HOST}
+            - DB_USER=${DB_USER}
+            - DB_PASSWORD=${DB_PASSWORD}
+            - DB_NAME=${DB_NAME}
+            
+    db-postgre:
+        image: postgres:9.6.18
+        # Utilizamos solo las variables del .env para las credenciales
+        environment:
+            - POSTGRES_PASSWORD=${DB_PASSWORD}
+            - POSTGRES_USER=${DB_USER}
+            - POSTGRES_DB=${DB_NAME} 
+            - POSTGRES_ROOT_PASSWORD=${DB_ROOT_PASSWORD}
+        # Este volumen es para asegurar que la DB persista localmente en el servidor
+        volumes:
+            - ./postgres_data:/var/lib/postgresql/data
+# volumes:
+#    postgres_data:

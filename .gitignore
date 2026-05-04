@@ -1,0 +1,5 @@
+/seeddms_conf
+/seeddms_ext
+.env
+/mnt
+/postgres_data
